@@ -439,6 +439,10 @@ func (s *stageBuilder) build() error {
 }
 
 func (s *stageBuilder) takeSnapshot(files []string, shdDelete bool) (string, error) {
+	if s.opts.SkipSnapshot {
+		return "", nil
+	}
+
 	var snapshot string
 	var err error
 
@@ -456,6 +460,11 @@ func (s *stageBuilder) takeSnapshot(files []string, shdDelete bool) (string, err
 
 func (s *stageBuilder) shouldTakeSnapshot(index int, isMetadatCmd bool) bool {
 	isLastCommand := index == len(s.cmds)-1
+
+	//skip the snapshot
+	if s.opts.SkipSnapshot {
+		return false
+	}
 
 	// We only snapshot the very end with single snapshot mode on.
 	if s.opts.SingleSnapshot {
@@ -1047,6 +1056,10 @@ func ResolveCrossStageInstructions(stages []config.KanikoStage) map[string]strin
 }
 
 func (s stageBuilder) initSnapshotWithTimings() error {
+	if s.opts.SkipSnapshot {
+		return nil
+	}
+
 	t := timing.Start("Initial FS snapshot")
 	if err := s.snapshotter.Init(); err != nil {
 		return err
